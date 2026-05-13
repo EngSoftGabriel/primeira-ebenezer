@@ -1,0 +1,89 @@
+﻿<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Cadastro de Membros - Igreja Ebenezer</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700&family=Lato:wght@300;400;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="church-app">
+    <div class="hero">
+      <div class="cross-icon">✝</div>
+      <h1>PRIMEIRA IGREJA PENTECOSTAL EBENÉZER</h1>
+      <p>Cadastro de Membros</p>
+      <div class="divider">
+        <div class="divider-line"></div>
+        <div class="divider-cross">✦</div>
+        <div class="divider-line"></div>
+      </div>
+    </div>
+
+    <div class="main-area">
+      <div class="form-panel panel">
+        <div class="panel-title">Novo Membro</div>
+        <div class="panel-sub">Preencha os dados para registrar</div>
+
+        <form id="member-form" novalidate>
+          <div class="form-group">
+            <label class="form-label" for="inp-nome">Nome Completo</label>
+            <input type="text" class="form-input" id="inp-nome" placeholder="Ex: Maria Aparecida Silva" autocomplete="name">
+            <div class="error-msg" id="err-nome">Por favor, insira o nome completo.</div>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="inp-cpf">CPF</label>
+            <input type="text" class="form-input" id="inp-cpf" placeholder="000.000.000-00" maxlength="14" autocomplete="off">
+            <div class="error-msg" id="err-cpf">CPF inválido ou já cadastrado.</div>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="inp-idade">Idade</label>
+            <input type="number" class="form-input" id="inp-idade" placeholder="Ex: 35" min="1" max="120" autocomplete="off">
+            <div class="error-msg" id="err-idade">Por favor, insira uma idade válida.</div>
+          </div>
+
+          <button type="submit" class="btn-submit">Cadastrar Membro</button>
+        </form>
+      </div>
+
+      <div class="db-panel panel">
+        <div class="sql-badge">SQLite (memória)</div>
+
+        <div class="stats-row">
+          <div class="stat-card">
+            <div class="stat-num" id="total-members">0</div>
+            <div class="stat-label">Membros</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-num" id="avg-age">-</div>
+            <div class="stat-label">Idade Média</div>
+          </div>
+        </div>
+
+        <div class="section-header">
+          <div style="font-size: 0.73rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.7px; color: var(--color-text-secondary);">Membros Registrados</div>
+        </div>
+
+        <div class="member-list-wrap" id="member-list">
+          <div class="empty-state">
+            <div style="font-size:24px; display:block; margin-bottom:8px;">👥</div>
+            Nenhum membro cadastrado ainda
+          </div>
+        </div>
+
+        <div class="actions-row">
+          <button type="button" class="btn-export" id="export-pdf">Relatório PDF Geral</button>
+          <button type="button" class="btn-export" id="export-sql">Ver SQL</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+  <script type="module" src="app.js"></script>
+</body>
+</html>
