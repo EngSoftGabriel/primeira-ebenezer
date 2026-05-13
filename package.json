@@ -1,0 +1,13 @@
+{
+  "name": "ebenezer",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Aplicação estática para cadastro de membros com exportação PDF e SQL.",
+  "scripts": {
+    "start": "npx http-server . -c-1",
+    "serve": "npx http-server . -c-1"
+  },
+  "devDependencies": {
+    "http-server": "^14.1.1"
+  }
+}
