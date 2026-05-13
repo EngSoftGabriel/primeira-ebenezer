@@ -1,7 +1,8 @@
-import { loadDb, saveDb, getNextId, escapeSql, isCpfRegistered } from './database.js';
+import { loadDb, saveMember, deleteMember, isRemoteStorage, getNextId, escapeSql, isCpfRegistered } from './database.js';
 
 let db = [];
 let nextId = 1;
+let remoteEnabled = false;
 
 const elements = {
   form: document.getElementById('member-form'),
@@ -14,6 +15,7 @@ const elements = {
   memberList: document.getElementById('member-list'),
   totalMembers: document.getElementById('total-members'),
   avgAge: document.getElementById('avg-age'),
+  storageBadge: document.querySelector('.sql-badge'),
   toast: document.getElementById('toast'),
   exportPdf: document.getElementById('export-pdf'),
   exportSql: document.getElementById('export-sql')
@@ -75,6 +77,11 @@ function resetForm() {
 function updateStats() {
   elements.totalMembers.textContent = String(db.length);
   elements.avgAge.textContent = db.length === 0 ? '-' : String(Math.round(db.reduce((acc, member) => acc + member.idade, 0) / db.length));
+}
+
+function updateStorageBadge() {
+  if (!elements.storageBadge) return;
+  elements.storageBadge.textContent = remoteEnabled ? 'Armazenamento remoto' : 'Armazenamento local';
 }
 
 function renderEmptyState() {
@@ -220,12 +227,17 @@ function exportarSQL() {
   showToast('Script SQL exportado!');
 }
 
-function deletar(id) {
-  db = db.filter(member => member.id !== id);
-  saveDb(db);
-  renderList();
-  updateStats();
-  showToast('Membro removido.', false);
+async function deletar(id) {
+  try {
+    await deleteMember(id);
+    db = db.filter(member => member.id !== id);
+    renderList();
+    updateStats();
+    updateStorageBadge();
+    showToast('Membro removido.', false);
+  } catch (error) {
+    showToast(error.message || 'Erro ao remover membro.', false);
+  }
 }
 
 function validarFormulario() {
@@ -264,7 +276,7 @@ function validarFormulario() {
   return valido;
 }
 
-function cadastrarMembro() {
+async function cadastrarMembro() {
   const nome = elements.nome.value.trim();
   const cpf = formatCPF(elements.cpf.value);
   const idade = Number(elements.idade.value);
@@ -273,28 +285,31 @@ function cadastrarMembro() {
 
   if (!validarFormulario()) return;
 
-  const novoMembro = {
-    id: nextId,
-    nome,
-    cpf,
-    idade,
-    created: new Date().toLocaleDateString('pt-BR')
-  };
+  try {
+    const novoMembro = await saveMember({ nome, cpf, idade });
+    if (!novoMembro || !novoMembro.id) {
+      throw new Error('Não foi possível cadastrar o membro.');
+    }
 
-  nextId += 1;
-  db.push(novoMembro);
-  saveDb(db);
-  resetForm();
-  renderList();
-  updateStats();
-  showToast(`${nome.split(' ')[0]} cadastrado(a) com sucesso!`);
+    db.push(novoMembro);
+    nextId = getNextId(db);
+    resetForm();
+    renderList();
+    updateStats();
+    updateStorageBadge();
+    showToast(`${nome.split(' ')[0]} cadastrado(a) com sucesso!`);
+  } catch (error) {
+    showToast(error.message || 'Erro ao cadastrar membro.', false);
+  }
 }
 
-function init() {
-  db = loadDb();
+async function init() {
+  db = await loadDb();
+  remoteEnabled = isRemoteStorage();
   nextId = getNextId(db);
   renderList();
   updateStats();
+  updateStorageBadge();
 
   elements.form.addEventListener('submit', event => {
     event.preventDefault();
